@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLE Adv Rules: Bluetooth LE to Home Assistant events &amp; sensors</title>
+<meta name="description" content="BLE Adv Rules is a Home Assistant custom integration that turns Bluetooth Low Energy advertisements into events and sensors, using rules built in the UI.">
+<link rel="canonical" href="https://aikrana.github.io/ha-ble-adv-rules/">
+<meta name="theme-color" content="#1e88e5">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BLE Adv Rules">
+<meta property="og:title" content="BLE Adv Rules: Bluetooth LE advertisements to Home Assistant events and sensors">
+<meta property="og:description" content="A Home Assistant custom integration that turns Bluetooth Low Energy advertisements into events and sensors, using rules you build from the UI.">
+<meta property="og:url" content="https://aikrana.github.io/ha-ble-adv-rules/">
+<meta property="og:image" content="https://aikrana.github.io/ha-ble-adv-rules/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BLE Adv Rules logo: Bluetooth LE advertisements to Home Assistant events and sensors">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "BLE Adv Rules",
+  "description": "A Home Assistant custom integration that turns Bluetooth Low Energy advertisements into events and sensors, using rules you build from the user interface.",
+  "url": "https://aikrana.github.io/ha-ble-adv-rules/",
+  "codeRepository": "https://github.com/aikrana/ha-ble-adv-rules",
+  "programmingLanguage": "Python",
+  "runtimePlatform": "Home Assistant",
+  "license": "https://opensource.org/licenses/MIT",
+  "version": "0.1.0",
+  "author": {"@type": "Person", "name": "aikrana", "url": "https://github.com/aikrana"}
+}
+</script>
+<style>
+:root{--bg:#f7f9fc;--fg:#14202e;--muted:#4a5a6c;--line:#d9e1ea;--accent:#1565c0;--accent-fg:#fff;--code:#eef2f7}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--fg:#e6edf5;--muted:#a3b2c4;--line:#243349;--accent:#4aa3ff;--accent-fg:#06121f;--code:#0e1828}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+header{padding:40px 0 24px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:16px}
+.brand img{width:72px;height:72px;border-radius:16px}
+h1{margin:0;font-size:2rem;line-height:1.2}
+.lead{font-size:1.15rem;color:var(--muted);margin:16px 0 20px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-block;padding:10px 18px;border-radius:8px;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-weight:600}
+.btn.primary{background:var(--accent);color:var(--accent-fg)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+section{padding:28px 0 4px}
+h2{font-size:1.4rem;margin:0 0 10px;line-height:1.3}
+h3{font-size:1.05rem;margin:18px 0 6px}
+p{margin:0 0 12px}
+a{color:var(--accent)}
+ul,ol{padding-left:22px;margin:0 0 12px}
+li{margin-bottom:6px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.88rem;line-height:1.5;max-width:100%}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-size:.92em}
+:not(pre)>code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+footer{margin-top:32px;padding:20px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
+@media (max-width:480px){h1{font-size:1.6rem}.brand img{width:56px;height:56px}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="brand">
+<img src="icon.png" alt="BLE Adv Rules icon" width="72" height="72">
+<h1>BLE Adv Rules</h1>
+</div>
+<p class="lead">A Home Assistant custom integration that turns the Bluetooth Low Energy (BLE) advertisements of devices Home Assistant has no integration for into events and sensors, using rules you build from the user interface.</p>
+<div class="btns">
+<a class="btn primary" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=aikrana&amp;repository=ha-ble-adv-rules&amp;category=integration">Add to HACS</a>
+<a class="btn" href="https://github.com/aikrana/ha-ble-adv-rules">View on GitHub</a>
+<a class="btn" href="https://github.com/aikrana/ha-ble-adv-rules#readme">Documentation</a>
+</div>
+</div>
+</header>
+<main class="wrap">
+
+<section id="what">
+<h2>Bluetooth LE remotes, buttons, beacons and sensors in Home Assistant</h2>
+<p>Plenty of cheap Bluetooth Low Energy gadgets never connect to anything: a 4-key remote, a thermometer, a button, a beacon. They simply broadcast a short packet, an <em>advertisement</em>, a few times per second, and the information is in the bytes of that packet. If Home Assistant has no integration for the device, you would otherwise need a custom component or an ESPHome lambda just to find out which byte means "key 2 was pressed".</p>
+<p>BLE Adv Rules lets you do that from the UI. Nothing connects to the device and nothing is pushed to it: the integration only listens.</p>
+</section>
+
+<section id="how">
+<h2>How it works</h2>
+<ol>
+<li><strong>Look</strong> at what the device sends: a scan, a capture, or a live "Last advertisement" sensor.</li>
+<li><strong>Describe</strong> the bytes you care about with a hex pattern, an optional mask and, when needed, a small template.</li>
+<li><strong>Get</strong> an <code>event</code> entity for button presses and <code>sensor</code> entities for values such as temperature or battery.</li>
+</ol>
+<p>In practice: add the integration, scan for nearby devices while you press the button, pick the device, then add an event rule (for a button) or a sensor rule (for a value). Rule setup can listen to the device while you press its buttons, show the captured payloads under a byte-offset ruler, suggest a pattern and preview which captured payloads your rule would match. You can add as many rules as you need to one device, for instance four event rules for a four-key remote.</p>
+</section>
+
+<section id="example">
+<h2>Example: an event rule with a template</h2>
+<p>For a 4-key remote whose payload is obfuscated, a rule can check the stable header of the raw packet with a pattern and let a template do the arithmetic the pattern cannot. The values below are the README's synthetic example for "Key 1".</p>
+<pre><code>Source:      raw
+Pattern:     0201021b05ffffee1b
+Match mode:  Starts with
+Offset:      0
+
+Template:
+{# 0x3b #}{{ raw | count &gt; 22 and raw[20] | bitwise_xor(raw[22]) == 59 }}</code></pre>
+<p>The full documentation walks through this and other worked examples, including a button identified by a masked manufacturer byte and a thermometer in service data.</p>
+</section>
+
+<section id="features">
+<h2>Features</h2>
+<ul>
+<li><strong>Device discovery:</strong> a short scan lists the devices Home Assistant hears, ordered by how many different payloads each one sent.</li>
+<li><strong>Recognize a device</strong> by address, by fingerprint, or both.</li>
+<li><strong>Event rules:</strong> a matching advertisement fires an event on the device's event entity, one event type per rule.</li>
+<li><strong>Sensor rules:</strong> read a number from the bytes (offset, length, byte order, signed, scale, add, precision) or compute the value with a template, with unit, device class, state class and an expiry time.</li>
+<li><strong>Flexible matching</strong> on the raw packet, on the manufacturer data of a company id, or on the service data of a UUID, with hex patterns, wildcard digits, masks, match modes, offsets and optional templates with bitwise filters.</li>
+<li><strong>Listen first, then write the rule</strong>, with a preview of what the rule reads from the captured advertisements.</li>
+<li><strong>Capture action:</strong> <code>ble_adv_rules.capture</code> returns the advertisements heard in a few seconds, as data you can read in Developer tools.</li>
+<li><strong>Duplicate suppression</strong> with a configurable repeat window, so repeated packets of one press, or the same press heard by several scanners, fire once.</li>
+<li><strong>Diagnostics:</strong> a "Last advertisement" sensor (disabled by default) and downloadable diagnostics with the device address redacted.</li>
+<li>English and Spanish translations.</li>
+</ul>
+</section>
+
+<section id="requirements">
+<h2>Requirements</h2>
+<ul>
+<li>Home Assistant <strong>2026.9.0</strong> or newer.</li>
+<li>A Bluetooth adapter that Home Assistant can use, or an <a href="https://esphome.io/components/bluetooth_proxy.html">ESPHome Bluetooth proxy</a> in range of the device.</li>
+<li>Raw advertisement bytes are available through ESPHome Bluetooth proxies and, in practice, with local adapters on Home Assistant OS. Where raw data is missing, use the manufacturer data or service data sources instead.</li>
+</ul>
+</section>
+
+<section id="install">
+<h2>Installation</h2>
+<h3>HACS (recommended)</h3>
+<ol>
+<li>Open HACS, then the menu, then <strong>Custom repositories</strong>.</li>
+<li>Add <code>https://github.com/aikrana/ha-ble-adv-rules</code> with category <strong>Integration</strong>.</li>
+<li>Search for <strong>BLE Adv Rules</strong>, download it and restart Home Assistant.</li>
+</ol>
+<h3>Manual</h3>
+<ol>
+<li>Download <code>ble_adv_rules.zip</code> from the <a href="https://github.com/aikrana/ha-ble-adv-rules/releases">latest release</a> and unpack it into <code>config/custom_components/ble_adv_rules/</code>.</li>
+<li>Restart Home Assistant.</li>
+</ol>
+<p>Then go to <strong>Settings, Devices &amp; services, Add integration, BLE Adv Rules</strong>.</p>
+</section>
+
+<section id="links">
+<h2>Links</h2>
+<ul>
+<li><a href="https://github.com/aikrana/ha-ble-adv-rules#readme">Documentation (README)</a></li>
+<li><a href="https://github.com/aikrana/ha-ble-adv-rules/releases">Releases</a></li>
+<li><a href="https://github.com/aikrana/ha-ble-adv-rules/issues">Issues</a></li>
+<li><a href="https://github.com/aikrana/ha-ble-adv-rules/blob/main/CHANGELOG.md">Changelog</a></li>
+<li><a href="https://github.com/aikrana/ha-ble-adv-rules/blob/main/LICENSE">MIT license</a></li>
+</ul>
+</section>
+</main>
+<footer>
+<div class="wrap">
+<p><strong>Disclaimer:</strong> This integration was developed with the assistance of AI tools, primarily for personal use. It is provided as-is, with no warranty of any kind. The author is not responsible for any issues arising from its use. Use at your own risk.</p>
+<p>BLE Adv Rules is open source under the <a href="https://opensource.org/licenses/MIT">MIT License</a>. It is an independent project and is not affiliated with or endorsed by Home Assistant, Nabu Casa, HACS or any device manufacturer.</p>
+</div>
+</footer>
+</body>
+</html>
