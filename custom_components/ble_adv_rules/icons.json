@@ -1,0 +1,7 @@
+{
+  "services": {
+    "capture": {
+      "service": "mdi:radar"
+    }
+  }
+}

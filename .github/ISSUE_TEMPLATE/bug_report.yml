@@ -1,0 +1,87 @@
+name: Bug report
+description: Something is not working as expected
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+
+        Before submitting, please:
+        - Make sure you are running the **latest release** of the integration.
+        - Enable debug logging for the integration: Developer Tools → Actions →
+          `logger.set_level` with
+          `custom_components.ble_adv_rules: debug`, then reproduce the issue.
+        - Download a **diagnostics dump**: Settings → Devices & Services →
+          *BLE Adv Rules* → the device → ⋮ → **Download diagnostics**
+          (device and scanner addresses are redacted automatically).
+        - If a rule does not match, run the `ble_adv_rules.capture` action
+          while you trigger the device and paste its output below.
+  - type: input
+    id: integration_version
+    attributes:
+      label: Integration version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version
+      placeholder: "2026.11.0"
+    validations:
+      required: true
+  - type: input
+    id: ha_install_type
+    attributes:
+      label: Home Assistant install type
+      description: e.g. HAOS, Container, Core, Supervised
+      placeholder: "HAOS"
+    validations:
+      required: true
+  - type: dropdown
+    id: adapter_type
+    attributes:
+      label: How does Home Assistant hear the device?
+      options:
+        - ESPHome Bluetooth proxy
+        - Local Bluetooth adapter (built in or USB)
+        - Both
+        - Other / not sure
+    validations:
+      required: true
+  - type: input
+    id: adapter_details
+    attributes:
+      label: Adapter or proxy details
+      description: Adapter model or proxy hardware, if you know it (for example "local adapter on Home Assistant OS", "ESP32 proxy").
+  - type: textarea
+    id: description
+    attributes:
+      label: What went wrong
+      description: Include the device (a type or model name is fine), what you did, what you expected, and what actually happened.
+    validations:
+      required: true
+  - type: textarea
+    id: rule
+    attributes:
+      label: The rule
+      description: Source, pattern, match mode, offset, mask and template of the rule involved (use placeholder values if you prefer not to share the real address).
+  - type: textarea
+    id: capture
+    attributes:
+      label: Capture output
+      description: Output of the `ble_adv_rules.capture` action, trimmed to the relevant device. Mask the device addresses and the `sources` (scanner or proxy addresses) before pasting, for example as `AA:BB:CC:00:00:01`; the diagnostics file redacts them automatically, this output does not.
+      render: json
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Paste the debug log lines filtered by `ble_adv_rules`.
+      render: shell
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics file
+      description: Drag and drop the diagnostics JSON here (or paste its contents).

@@ -1,0 +1,503 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a Bluetooth device",
+        "description": "Choose how to find the device whose advertisements you want to turn into events and sensors.",
+        "menu_options": {
+          "discover": "Scan for nearby devices",
+          "manual": "Enter the device manually"
+        }
+      },
+      "discover": {
+        "title": "Scan for devices",
+        "description": "The scan listens passively to Bluetooth advertisements and lists the devices it hears.",
+        "data": {
+          "duration": "Scan duration",
+          "min_rssi": "Minimum signal strength"
+        },
+        "data_description": {
+          "duration": "Seconds to listen. Trigger the device (for example press its button) while the scan runs.",
+          "min_rssi": "Ignore advertisements weaker than this (in dBm, for example -80). Leave it empty to hear everything."
+        }
+      },
+      "listening": {
+        "title": "Listening"
+      },
+      "pick": {
+        "title": "Pick a device",
+        "description": "Devices heard during the scan, with the number of different payloads and the strongest signal.",
+        "data": {
+          "address": "Device",
+          "manual": "Enter it manually instead"
+        },
+        "data_description": {
+          "address": "The device to add.",
+          "manual": "Tick this to skip the list and fill in the device by hand."
+        }
+      },
+      "device": {
+        "title": "Device",
+        "description": "The fingerprint recognizes the device by the content of its advertisements instead of (or as well as) its address. It is useful for devices that change address.\n\nCaptured payloads:\n{samples}\n\nSuggested pattern: {suggested}\n\nA device needs an address, a fingerprint or both.",
+        "data": {
+          "name": "Name",
+          "address": "Address",
+          "fingerprint_source": "Fingerprint source",
+          "fingerprint_pattern": "Fingerprint pattern",
+          "fingerprint_mode": "Fingerprint match mode",
+          "fingerprint_offset": "Fingerprint offset",
+          "fingerprint_mask": "Fingerprint mask",
+          "fingerprint_template": "Fingerprint template",
+          "dedupe_window": "Repeat window",
+          "event_device_class": "Event type"
+        },
+        "data_description": {
+          "name": "Name of the device in Home Assistant.",
+          "address": "Bluetooth address of the device, for example AA:BB:CC:00:00:01. Leave it empty to recognize the device only by its fingerprint.",
+          "fingerprint_source": "Where to read the bytes from: raw (the whole advertisement payload), manufacturer:0x1234 (manufacturer data of that company id) or service_data:fcd2 (service data of that UUID, short or full). For manufacturer and service_data the data starts after the company id or the UUID, so patterns and offsets count from the first byte after it.",
+          "fingerprint_pattern": "Hexadecimal digits of the bytes to look for, for example ffee1b. Use ? for a wildcard digit (10?? matches any byte after 10). Spaces, colons, hyphens and underscores are ignored.",
+          "fingerprint_mode": "How the pattern is compared: starts with the data, appears anywhere in it, or equals all of it (counted from the offset).",
+          "fingerprint_offset": "Number of bytes to skip at the start of the data before comparing.",
+          "fingerprint_mask": "Optional hexadecimal mask with the same length as the pattern. Only the bits set to 1 are compared.",
+          "fingerprint_template": "Optional extra condition. A template that must give true (or a non-zero number). Available variables: raw, data, hex, manufacturer, service_data, service_uuids, name, address, rssi and source.",
+          "dedupe_window": "Repeated advertisements of the same device within this many seconds count as one. Many devices repeat each press several times.",
+          "event_device_class": "Kind of event the device sends. It selects the icon and the wording of the entity."
+        }
+      }
+    },
+    "error": {
+      "invalid_source": "The data source is not valid. Use raw, manufacturer:0x1234 or service_data:fcd2.",
+      "invalid_pattern": "Enter a valid pattern: hexadecimal digits in pairs, ? as a wildcard digit.",
+      "invalid_mask": "The mask must be hexadecimal digits and have the same length as the pattern.",
+      "invalid_offset": "The offset must be a whole number of bytes, zero or more.",
+      "invalid_mode": "The comparison mode is not valid.",
+      "invalid_address": "The address is not a valid Bluetooth address (six pairs of hexadecimal digits).",
+      "invalid_dedupe_window": "The repeat window must be between 0 and 10 seconds.",
+      "invalid_event_device_class": "The event type is not valid.",
+      "address_or_fingerprint_required": "Enter an address, a fingerprint or both.",
+      "invalid_value_spec": "These value settings are not valid. Check the offset, length, scale and precision.",
+      "value_template_required": "Enter a template, or switch the value mode back to bytes.",
+      "invalid_expire_after": "The expiry time must be a whole number of seconds, zero or more.",
+      "name_exists": "Another event rule of this device already has this name.",
+      "name_required": "Enter a name.",
+      "invalid_template": "The template is not valid. Check its syntax.",
+      "invalid_duration": "The duration must be between 5 and 60 seconds.",
+      "no_devices_found": "No Bluetooth devices were heard. Make sure they are advertising, then scan again.",
+      "pick_required": "Pick a device or choose to enter one manually.",
+      "already_configured": "Another device with the same address or fingerprint already exists."
+    },
+    "abort": {
+      "already_configured": "This device is already configured.",
+      "already_in_progress": "A setup for this device is already in progress."
+    },
+    "progress": {
+      "listening": "Listening for Bluetooth advertisements. Trigger the device now."
+    }
+  },
+  "config_subentries": {
+    "event_rule": {
+      "entry_type": "Event rule",
+      "initiate_flow": {
+        "user": "Add event rule",
+        "reconfigure": "Reconfigure event rule"
+      },
+      "step": {
+        "user": {
+          "title": "Add event rule",
+          "description": "Listen to the device first to see its real advertisements, or fill the rule in by hand.",
+          "menu_options": {
+            "listen": "Listen to the device",
+            "manual": "Enter it manually"
+          }
+        },
+        "listen": {
+          "title": "Listen to the device",
+          "description": "Home Assistant listens to the device for the chosen time and keeps what it hears so you can build the rule from it.",
+          "data": {
+            "duration": "Listening time"
+          },
+          "data_description": {
+            "duration": "Seconds to listen (5 to 60). Trigger the device while it runs."
+          }
+        },
+        "listening": {
+          "title": "Listening"
+        },
+        "rule": {
+          "title": "Event rule",
+          "description": "The rule fires an event each time the device sends a matching advertisement.\n\nEvent type: {event_type}\n\nCaptured payloads:\n{samples}\n\nSuggested pattern: {suggested}",
+          "data": {
+            "name": "Name",
+            "source": "Source",
+            "pattern": "Pattern",
+            "mode": "Match mode",
+            "offset": "Offset",
+            "mask": "Mask",
+            "template": "Template"
+          },
+          "data_description": {
+            "name": "Name of the event rule. Its event type is derived from it and cannot change later.",
+            "source": "Where to read the bytes from: raw (the whole advertisement payload), manufacturer:0x1234 (manufacturer data of that company id) or service_data:fcd2 (service data of that UUID, short or full). For manufacturer and service_data the data starts after the company id or the UUID, so patterns and offsets count from the first byte after it.",
+            "pattern": "Hexadecimal digits of the bytes that identify this advertisement, for example ffee1b. Use ? for a wildcard digit. Spaces, colons, hyphens and underscores are ignored. Required unless a template is given.",
+            "mode": "How the pattern is compared: starts with the data, appears anywhere in it, or equals all of it (counted from the offset).",
+            "offset": "Number of bytes to skip at the start of the data before comparing.",
+            "mask": "Optional hexadecimal mask with the same length as the pattern. Only the bits set to 1 are compared.",
+            "template": "Optional extra condition. A template that must give true (or a non-zero number). Available variables: raw, data, hex, manufacturer, service_data, service_uuids, name, address, rssi and source."
+          }
+        },
+        "preview": {
+          "title": "Check the rule",
+          "description": "How the rule reads the captured advertisements:\n{results}",
+          "menu_options": {
+            "save": "Save the rule",
+            "edit": "Edit the rule"
+          }
+        }
+      },
+      "error": {
+        "invalid_source": "The data source is not valid. Use raw, manufacturer:0x1234 or service_data:fcd2.",
+        "invalid_pattern": "Enter a valid pattern: hexadecimal digits in pairs, ? as a wildcard digit.",
+        "invalid_mask": "The mask must be hexadecimal digits and have the same length as the pattern.",
+        "invalid_offset": "The offset must be a whole number of bytes, zero or more.",
+        "invalid_mode": "The comparison mode is not valid.",
+        "invalid_address": "The address is not a valid Bluetooth address (six pairs of hexadecimal digits).",
+        "invalid_dedupe_window": "The repeat window must be between 0 and 10 seconds.",
+        "invalid_event_device_class": "The event type is not valid.",
+        "address_or_fingerprint_required": "Enter an address, a fingerprint or both.",
+        "invalid_value_spec": "These value settings are not valid. Check the offset, length, scale and precision.",
+        "value_template_required": "Enter a template, or switch the value mode back to bytes.",
+        "invalid_expire_after": "The expiry time must be a whole number of seconds, zero or more.",
+        "name_exists": "Another event rule of this device already has this name.",
+        "name_required": "Enter a name.",
+        "invalid_template": "The template is not valid. Check its syntax.",
+        "invalid_duration": "The duration must be between 5 and 60 seconds.",
+        "no_devices_found": "No Bluetooth devices were heard. Make sure they are advertising, then scan again.",
+        "pick_required": "Pick a device or choose to enter one manually.",
+        "already_configured": "Another device with the same address or fingerprint already exists."
+      },
+      "abort": {
+        "already_configured": "A rule with this name already exists on this device.",
+        "device_not_loaded": "The device is not loaded, so it cannot be listened to. Wait for it to load or reload it and try again.",
+        "reconfigure_successful": "The rule was updated."
+      },
+      "progress": {
+        "listening": "Listening to the device. Trigger it now."
+      }
+    },
+    "sensor_rule": {
+      "entry_type": "Sensor rule",
+      "initiate_flow": {
+        "user": "Add sensor rule",
+        "reconfigure": "Reconfigure sensor rule"
+      },
+      "step": {
+        "user": {
+          "title": "Add sensor rule",
+          "description": "Listen to the device first to see its real advertisements, or fill the rule in by hand.",
+          "menu_options": {
+            "listen": "Listen to the device",
+            "manual": "Enter it manually"
+          }
+        },
+        "listen": {
+          "title": "Listen to the device",
+          "description": "Home Assistant listens to the device for the chosen time and keeps what it hears so you can build the rule from it.",
+          "data": {
+            "duration": "Listening time"
+          },
+          "data_description": {
+            "duration": "Seconds to listen (5 to 60). Trigger the device while it runs."
+          }
+        },
+        "listening": {
+          "title": "Listening"
+        },
+        "rule": {
+          "title": "Sensor rule",
+          "description": "Optional condition that an advertisement must meet for the sensor to update.\n\nCaptured payloads:\n{samples}\n\nSuggested pattern: {suggested}",
+          "data": {
+            "name": "Name",
+            "source": "Source",
+            "pattern": "Pattern",
+            "mode": "Match mode",
+            "offset": "Offset",
+            "mask": "Mask",
+            "template": "Template"
+          },
+          "data_description": {
+            "name": "Name of the sensor, shown in Home Assistant.",
+            "source": "Where to read the bytes from: raw (the whole advertisement payload), manufacturer:0x1234 (manufacturer data of that company id) or service_data:fcd2 (service data of that UUID, short or full). For manufacturer and service_data the data starts after the company id or the UUID, so patterns and offsets count from the first byte after it.",
+            "pattern": "Hexadecimal digits of the bytes that identify this advertisement, for example ffee1b. Use ? for a wildcard digit. Spaces, colons, hyphens and underscores are ignored. Leave empty to accept any advertisement that has data in the chosen source (with the default raw source, every advertisement of the device). With an Offset the data must be at least that long; with Equals, an empty pattern only matches data exactly Offset bytes long.",
+            "mode": "How the pattern is compared: starts with the data, appears anywhere in it, or equals all of it (counted from the offset).",
+            "offset": "Number of bytes to skip at the start of the data before comparing.",
+            "mask": "Optional hexadecimal mask with the same length as the pattern. Only the bits set to 1 are compared.",
+            "template": "Optional extra condition. A template that must give true (or a non-zero number). Available variables: raw, data, hex, manufacturer, service_data, service_uuids, name, address, rssi and source."
+          }
+        },
+        "value": {
+          "title": "Sensor value",
+          "description": "Tell the sensor how to read its value from the advertisement.\n\nCaptured payloads:\n{samples}\n\nSuggested pattern: {suggested}",
+          "data": {
+            "value_mode": "Value mode",
+            "value_source": "Value source",
+            "value_offset": "Value offset",
+            "value_length": "Value length",
+            "value_byte_order": "Byte order",
+            "value_signed": "Signed",
+            "value_scale": "Scale",
+            "value_add": "Add",
+            "value_precision": "Precision",
+            "value_template": "Value template",
+            "unit": "Unit of measurement",
+            "device_class": "Device class",
+            "state_class": "State class",
+            "expire_after": "Expire after"
+          },
+          "data_description": {
+            "value_mode": "Bytes reads a number from the data. Template computes the value with a template.",
+            "value_source": "Where to read the bytes from: raw (the whole advertisement payload), manufacturer:0x1234 (manufacturer data of that company id) or service_data:fcd2 (service data of that UUID, short or full). For manufacturer and service_data the data starts after the company id or the UUID, so patterns and offsets count from the first byte after it.",
+            "value_offset": "Position of the first byte of the number, counted from the start of the data.",
+            "value_length": "How many bytes make up the number (1 to 8).",
+            "value_byte_order": "Little puts the least significant byte first. Big puts it last.",
+            "value_signed": "Read the number as negative-capable (two's complement).",
+            "value_scale": "The number is multiplied by this factor, for example 0.1.",
+            "value_add": "Added after scaling, for example to apply an offset of -40.",
+            "value_precision": "Decimals to round to. Leave it empty to keep the full value.",
+            "value_template": "Template that gives the value, used when the mode is template. Available variables: raw, data, hex, manufacturer, service_data, service_uuids, name, address, rssi and source.",
+            "unit": "Unit shown with the value, for example °C or %.",
+            "device_class": "Kind of measurement. It selects the icon and lets Home Assistant convert units.",
+            "state_class": "How statistics treat the value. Use measurement for readings that go up and down.",
+            "expire_after": "Seconds after which the sensor becomes unavailable if no advertisement matching this rule has been heard. Repeated identical packets count as heard. 0 keeps the last value."
+          }
+        },
+        "preview": {
+          "title": "Check the rule",
+          "description": "How the rule reads the captured advertisements:\n{results}",
+          "menu_options": {
+            "save": "Save the rule",
+            "edit": "Edit the rule"
+          }
+        }
+      },
+      "error": {
+        "invalid_source": "The data source is not valid. Use raw, manufacturer:0x1234 or service_data:fcd2.",
+        "invalid_pattern": "Enter a valid pattern: hexadecimal digits in pairs, ? as a wildcard digit.",
+        "invalid_mask": "The mask must be hexadecimal digits and have the same length as the pattern.",
+        "invalid_offset": "The offset must be a whole number of bytes, zero or more.",
+        "invalid_mode": "The comparison mode is not valid.",
+        "invalid_address": "The address is not a valid Bluetooth address (six pairs of hexadecimal digits).",
+        "invalid_dedupe_window": "The repeat window must be between 0 and 10 seconds.",
+        "invalid_event_device_class": "The event type is not valid.",
+        "address_or_fingerprint_required": "Enter an address, a fingerprint or both.",
+        "invalid_value_spec": "These value settings are not valid. Check the offset, length, scale and precision.",
+        "value_template_required": "Enter a template, or switch the value mode back to bytes.",
+        "invalid_expire_after": "The expiry time must be a whole number of seconds, zero or more.",
+        "name_exists": "Another event rule of this device already has this name.",
+        "name_required": "Enter a name.",
+        "invalid_template": "The template is not valid. Check its syntax.",
+        "invalid_duration": "The duration must be between 5 and 60 seconds.",
+        "no_devices_found": "No Bluetooth devices were heard. Make sure they are advertising, then scan again.",
+        "pick_required": "Pick a device or choose to enter one manually.",
+        "already_configured": "Another device with the same address or fingerprint already exists."
+      },
+      "abort": {
+        "already_configured": "A rule with this name already exists on this device.",
+        "device_not_loaded": "The device is not loaded, so it cannot be listened to. Wait for it to load or reload it and try again.",
+        "reconfigure_successful": "The rule was updated."
+      },
+      "progress": {
+        "listening": "Listening to the device. Trigger it now."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Device settings",
+        "description": "The fingerprint recognizes the device by the content of its advertisements instead of (or as well as) its address. A device needs an address, a fingerprint or both. Saving reloads the device.",
+        "data": {
+          "address": "Address",
+          "fingerprint_source": "Fingerprint source",
+          "fingerprint_pattern": "Fingerprint pattern",
+          "fingerprint_mode": "Fingerprint match mode",
+          "fingerprint_offset": "Fingerprint offset",
+          "fingerprint_mask": "Fingerprint mask",
+          "fingerprint_template": "Fingerprint template",
+          "dedupe_window": "Repeat window",
+          "event_device_class": "Event type"
+        },
+        "data_description": {
+          "address": "Bluetooth address of the device, for example AA:BB:CC:00:00:01. Leave it empty to recognize the device only by its fingerprint.",
+          "fingerprint_source": "Where to read the bytes from: raw (the whole advertisement payload), manufacturer:0x1234 (manufacturer data of that company id) or service_data:fcd2 (service data of that UUID, short or full). For manufacturer and service_data the data starts after the company id or the UUID, so patterns and offsets count from the first byte after it.",
+          "fingerprint_pattern": "Hexadecimal digits of the bytes to look for, for example ffee1b. Use ? for a wildcard digit (10?? matches any byte after 10). Spaces, colons, hyphens and underscores are ignored.",
+          "fingerprint_mode": "How the pattern is compared: starts with the data, appears anywhere in it, or equals all of it (counted from the offset).",
+          "fingerprint_offset": "Number of bytes to skip at the start of the data before comparing.",
+          "fingerprint_mask": "Optional hexadecimal mask with the same length as the pattern. Only the bits set to 1 are compared.",
+          "fingerprint_template": "Optional extra condition. A template that must give true (or a non-zero number). Available variables: raw, data, hex, manufacturer, service_data, service_uuids, name, address, rssi and source.",
+          "dedupe_window": "Repeated advertisements of the same device within this many seconds count as one. Many devices repeat each press several times.",
+          "event_device_class": "Kind of event the device sends. It selects the icon and the wording of the entity."
+        }
+      }
+    },
+    "error": {
+      "invalid_source": "The data source is not valid. Use raw, manufacturer:0x1234 or service_data:fcd2.",
+      "invalid_pattern": "Enter a valid pattern: hexadecimal digits in pairs, ? as a wildcard digit.",
+      "invalid_mask": "The mask must be hexadecimal digits and have the same length as the pattern.",
+      "invalid_offset": "The offset must be a whole number of bytes, zero or more.",
+      "invalid_mode": "The comparison mode is not valid.",
+      "invalid_address": "The address is not a valid Bluetooth address (six pairs of hexadecimal digits).",
+      "invalid_dedupe_window": "The repeat window must be between 0 and 10 seconds.",
+      "invalid_event_device_class": "The event type is not valid.",
+      "address_or_fingerprint_required": "Enter an address, a fingerprint or both.",
+      "invalid_value_spec": "These value settings are not valid. Check the offset, length, scale and precision.",
+      "value_template_required": "Enter a template, or switch the value mode back to bytes.",
+      "invalid_expire_after": "The expiry time must be a whole number of seconds, zero or more.",
+      "name_exists": "Another event rule of this device already has this name.",
+      "name_required": "Enter a name.",
+      "invalid_template": "The template is not valid. Check its syntax.",
+      "invalid_duration": "The duration must be between 5 and 60 seconds.",
+      "no_devices_found": "No Bluetooth devices were heard. Make sure they are advertising, then scan again.",
+      "pick_required": "Pick a device or choose to enter one manually.",
+      "already_configured": "Another device with the same address or fingerprint already exists."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_advertisement": {
+        "name": "Last advertisement"
+      }
+    }
+  },
+  "selector": {
+    "match_mode": {
+      "options": {
+        "starts_with": "Starts with",
+        "contains": "Contains",
+        "equals": "Equals"
+      }
+    },
+    "event_device_class": {
+      "options": {
+        "button": "Button press",
+        "none": "Generic event",
+        "motion": "Motion"
+      }
+    },
+    "value_mode": {
+      "options": {
+        "bytes": "Bytes",
+        "template": "Template"
+      }
+    },
+    "byte_order": {
+      "options": {
+        "little": "Little endian",
+        "big": "Big endian"
+      }
+    },
+    "sensor_device_class": {
+      "options": {
+        "none": "None",
+        "uptime": "Uptime",
+        "absolute_humidity": "Absolute humidity",
+        "apparent_power": "Apparent power",
+        "aqi": "Air quality index",
+        "area": "Area",
+        "atmospheric_pressure": "Atmospheric pressure",
+        "battery": "Battery",
+        "blood_glucose_concentration": "Blood glucose concentration",
+        "carbon_monoxide": "Carbon monoxide",
+        "carbon_dioxide": "Carbon dioxide",
+        "conductivity": "Conductivity",
+        "current": "Current",
+        "data_rate": "Data rate",
+        "data_size": "Data size",
+        "distance": "Distance",
+        "duration": "Duration",
+        "energy": "Energy",
+        "energy_distance": "Energy per distance",
+        "energy_storage": "Stored energy",
+        "frequency": "Frequency",
+        "gas": "Gas",
+        "humidity": "Humidity",
+        "illuminance": "Illuminance",
+        "irradiance": "Irradiance",
+        "moisture": "Moisture",
+        "monetary": "Monetary value",
+        "nitrogen_dioxide": "Nitrogen dioxide",
+        "nitrogen_monoxide": "Nitrogen monoxide",
+        "nitrous_oxide": "Nitrous oxide",
+        "ozone": "Ozone",
+        "ph": "pH",
+        "pm1": "PM1",
+        "pm10": "PM10",
+        "pm25": "PM2.5",
+        "pm4": "PM4",
+        "power_factor": "Power factor",
+        "power": "Power",
+        "precipitation": "Precipitation",
+        "precipitation_intensity": "Precipitation intensity",
+        "pressure": "Pressure",
+        "radon": "Radon",
+        "reactive_energy": "Reactive energy",
+        "reactive_power": "Reactive power",
+        "signal_strength": "Signal strength",
+        "sound_pressure": "Sound pressure",
+        "speed": "Speed",
+        "sulphur_dioxide": "Sulphur dioxide",
+        "temperature": "Temperature",
+        "temperature_delta": "Temperature difference",
+        "volatile_organic_compounds": "Volatile organic compounds",
+        "volatile_organic_compounds_parts": "Volatile organic compounds (parts)",
+        "voltage": "Voltage",
+        "volume": "Volume",
+        "volume_storage": "Stored volume",
+        "volume_flow_rate": "Volume flow rate",
+        "water": "Water",
+        "weight": "Weight",
+        "wind_direction": "Wind direction",
+        "wind_speed": "Wind speed"
+      }
+    },
+    "state_class": {
+      "options": {
+        "measurement": "Measurement",
+        "total": "Total",
+        "total_increasing": "Total, increasing",
+        "none": "None"
+      }
+    }
+  },
+  "services": {
+    "capture": {
+      "name": "Capture advertisements",
+      "description": "Listens to Bluetooth advertisements for a few seconds and returns what it heard: the devices, their signal strength and their distinct payloads. Use it to find the bytes to build a rule from.",
+      "fields": {
+        "duration": {
+          "name": "Duration",
+          "description": "Seconds to listen (1 to 120)."
+        },
+        "address": {
+          "name": "Address",
+          "description": "Only capture this Bluetooth address, for example AA:BB:CC:00:00:01. Leave it empty to capture every device."
+        },
+        "min_rssi": {
+          "name": "Minimum signal strength",
+          "description": "Ignore advertisements weaker than this, in dBm (for example -80)."
+        },
+        "changed_only": {
+          "name": "Changed payloads only",
+          "description": "Only report devices that sent at least two different payloads during the capture. Devices that always send the same bytes are left out."
+        },
+        "max_devices": {
+          "name": "Maximum devices",
+          "description": "Most devices to include in the result."
+        },
+        "max_payloads": {
+          "name": "Maximum payloads",
+          "description": "Most distinct payloads to keep per device."
+        }
+      }
+    }
+  }
+}

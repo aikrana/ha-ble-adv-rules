@@ -1,0 +1,503 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Añadir un dispositivo Bluetooth",
+        "description": "Elige cómo encontrar el dispositivo cuyos anuncios quieres convertir en eventos y sensores.",
+        "menu_options": {
+          "discover": "Buscar dispositivos cercanos",
+          "manual": "Introducir el dispositivo manualmente"
+        }
+      },
+      "discover": {
+        "title": "Buscar dispositivos",
+        "description": "El escaneo escucha de forma pasiva los anuncios Bluetooth y lista los dispositivos que oye.",
+        "data": {
+          "duration": "Duración del escaneo",
+          "min_rssi": "Intensidad de señal mínima"
+        },
+        "data_description": {
+          "duration": "Segundos de escucha. Activa el dispositivo (por ejemplo, pulsa su botón) mientras dura el escaneo.",
+          "min_rssi": "Ignora los anuncios más débiles que este valor (en dBm, por ejemplo -80). Déjalo vacío para oír todo."
+        }
+      },
+      "listening": {
+        "title": "Escuchando"
+      },
+      "pick": {
+        "title": "Elige un dispositivo",
+        "description": "Dispositivos oídos durante el escaneo, con el número de contenidos distintos y la señal más fuerte.",
+        "data": {
+          "address": "Dispositivo",
+          "manual": "Introducirlo manualmente en su lugar"
+        },
+        "data_description": {
+          "address": "El dispositivo que se va a añadir.",
+          "manual": "Márcalo para saltarte la lista y rellenar el dispositivo a mano."
+        }
+      },
+      "device": {
+        "title": "Dispositivo",
+        "description": "La huella reconoce el dispositivo por el contenido de sus anuncios en lugar de (o además de) su dirección. Es útil para dispositivos que cambian de dirección.\n\nContenidos capturados:\n{samples}\n\nPatrón sugerido: {suggested}\n\nEl dispositivo necesita una dirección, una huella o ambas.",
+        "data": {
+          "name": "Nombre",
+          "address": "Dirección",
+          "fingerprint_source": "Fuente de la huella",
+          "fingerprint_pattern": "Patrón de la huella",
+          "fingerprint_mode": "Modo de comparación de la huella",
+          "fingerprint_offset": "Desplazamiento de la huella",
+          "fingerprint_mask": "Máscara de la huella",
+          "fingerprint_template": "Plantilla de la huella",
+          "dedupe_window": "Ventana de repetición",
+          "event_device_class": "Tipo de evento"
+        },
+        "data_description": {
+          "name": "Nombre del dispositivo en Home Assistant.",
+          "address": "Dirección Bluetooth del dispositivo, por ejemplo AA:BB:CC:00:00:01. Déjala vacía para reconocerlo solo por su huella.",
+          "fingerprint_source": "De dónde se leen los bytes: raw (todo el contenido del anuncio), manufacturer:0x1234 (datos del fabricante con ese identificador de compañía) o service_data:fcd2 (datos de servicio de ese UUID, corto o completo). En manufacturer y service_data los datos empiezan después del identificador de compañía o del UUID, así que los patrones y desplazamientos cuentan desde el primer byte posterior.",
+          "fingerprint_pattern": "Dígitos hexadecimales de los bytes que buscar, por ejemplo ffee1b. Usa ? como dígito comodín (10?? acepta cualquier byte tras 10). Los espacios, los dos puntos, los guiones y los guiones bajos se ignoran.",
+          "fingerprint_mode": "Cómo se compara el patrón: al principio de los datos, en cualquier posición o igual a todos ellos (contando desde el desplazamiento).",
+          "fingerprint_offset": "Número de bytes que se saltan al principio de los datos antes de comparar.",
+          "fingerprint_mask": "Máscara hexadecimal opcional con la misma longitud que el patrón. Solo se comparan los bits a 1.",
+          "fingerprint_template": "Condición adicional opcional. Una plantilla que debe dar verdadero (o un número distinto de cero). Variables disponibles: raw, data, hex, manufacturer, service_data, service_uuids, name, address, rssi y source.",
+          "dedupe_window": "Los anuncios repetidos del mismo dispositivo dentro de estos segundos cuentan como uno. Muchos dispositivos repiten cada pulsación varias veces.",
+          "event_device_class": "Tipo de evento que envía el dispositivo. Determina el icono y la redacción de la entidad."
+        }
+      }
+    },
+    "error": {
+      "invalid_source": "La fuente de datos no es válida. Usa raw, manufacturer:0x1234 o service_data:fcd2.",
+      "invalid_pattern": "Introduce un patrón válido: dígitos hexadecimales en pares, ? como dígito comodín.",
+      "invalid_mask": "La máscara debe ser dígitos hexadecimales y tener la misma longitud que el patrón.",
+      "invalid_offset": "El desplazamiento debe ser un número entero de bytes, cero o más.",
+      "invalid_mode": "El modo de comparación no es válido.",
+      "invalid_address": "La dirección no es una dirección Bluetooth válida (seis pares de dígitos hexadecimales).",
+      "invalid_dedupe_window": "La ventana de repetición debe estar entre 0 y 10 segundos.",
+      "invalid_event_device_class": "El tipo de evento no es válido.",
+      "address_or_fingerprint_required": "Introduce una dirección, una huella o ambas.",
+      "invalid_value_spec": "Estos ajustes del valor no son válidos. Revisa el desplazamiento, la longitud, la escala y la precisión.",
+      "value_template_required": "Introduce una plantilla o vuelve a poner el modo del valor en bytes.",
+      "invalid_expire_after": "El tiempo de caducidad debe ser un número entero de segundos, cero o más.",
+      "name_exists": "Otra regla de evento de este dispositivo ya tiene este nombre.",
+      "name_required": "Introduce un nombre.",
+      "invalid_template": "La plantilla no es válida. Revisa su sintaxis.",
+      "invalid_duration": "La duración debe estar entre 5 y 60 segundos.",
+      "no_devices_found": "No se oyó ningún dispositivo Bluetooth. Comprueba que estén emitiendo y vuelve a escanear.",
+      "pick_required": "Elige un dispositivo o marca la opción de introducirlo manualmente.",
+      "already_configured": "Ya existe otro dispositivo con la misma dirección o huella."
+    },
+    "abort": {
+      "already_configured": "Este dispositivo ya está configurado.",
+      "already_in_progress": "Ya hay una configuración de este dispositivo en curso."
+    },
+    "progress": {
+      "listening": "Escuchando anuncios Bluetooth. Activa ahora el dispositivo."
+    }
+  },
+  "config_subentries": {
+    "event_rule": {
+      "entry_type": "Regla de evento",
+      "initiate_flow": {
+        "user": "Añadir regla de evento",
+        "reconfigure": "Reconfigurar regla de evento"
+      },
+      "step": {
+        "user": {
+          "title": "Añadir regla de evento",
+          "description": "Escucha primero el dispositivo para ver sus anuncios reales o rellena la regla a mano.",
+          "menu_options": {
+            "listen": "Escuchar el dispositivo",
+            "manual": "Introducirla manualmente"
+          }
+        },
+        "listen": {
+          "title": "Escuchar el dispositivo",
+          "description": "Home Assistant escucha el dispositivo durante el tiempo elegido y guarda lo que emite para que crees la regla a partir de ello.",
+          "data": {
+            "duration": "Tiempo de escucha"
+          },
+          "data_description": {
+            "duration": "Segundos de escucha (de 5 a 60). Activa el dispositivo mientras dura."
+          }
+        },
+        "listening": {
+          "title": "Escuchando"
+        },
+        "rule": {
+          "title": "Regla de evento",
+          "description": "La regla lanza un evento cada vez que el dispositivo envía un anuncio que coincide.\n\nTipo de evento: {event_type}\n\nContenidos capturados:\n{samples}\n\nPatrón sugerido: {suggested}",
+          "data": {
+            "name": "Nombre",
+            "source": "Fuente",
+            "pattern": "Patrón",
+            "mode": "Modo de comparación",
+            "offset": "Desplazamiento",
+            "mask": "Máscara",
+            "template": "Plantilla"
+          },
+          "data_description": {
+            "name": "Nombre de la regla de evento. De él se deriva el tipo de evento, que no se puede cambiar después.",
+            "source": "De dónde se leen los bytes: raw (todo el contenido del anuncio), manufacturer:0x1234 (datos del fabricante con ese identificador de compañía) o service_data:fcd2 (datos de servicio de ese UUID, corto o completo). En manufacturer y service_data los datos empiezan después del identificador de compañía o del UUID, así que los patrones y desplazamientos cuentan desde el primer byte posterior.",
+            "pattern": "Dígitos hexadecimales de los bytes que identifican este anuncio, por ejemplo ffee1b. Usa ? como dígito comodín. Los espacios, los dos puntos, los guiones y los guiones bajos se ignoran. Obligatorio salvo que indiques una plantilla.",
+            "mode": "Cómo se compara el patrón: al principio de los datos, en cualquier posición o igual a todos ellos (contando desde el desplazamiento).",
+            "offset": "Número de bytes que se saltan al principio de los datos antes de comparar.",
+            "mask": "Máscara hexadecimal opcional con la misma longitud que el patrón. Solo se comparan los bits a 1.",
+            "template": "Condición adicional opcional. Una plantilla que debe dar verdadero (o un número distinto de cero). Variables disponibles: raw, data, hex, manufacturer, service_data, service_uuids, name, address, rssi y source."
+          }
+        },
+        "preview": {
+          "title": "Comprueba la regla",
+          "description": "Cómo lee la regla los anuncios capturados:\n{results}",
+          "menu_options": {
+            "save": "Guardar la regla",
+            "edit": "Editar la regla"
+          }
+        }
+      },
+      "error": {
+        "invalid_source": "La fuente de datos no es válida. Usa raw, manufacturer:0x1234 o service_data:fcd2.",
+        "invalid_pattern": "Introduce un patrón válido: dígitos hexadecimales en pares, ? como dígito comodín.",
+        "invalid_mask": "La máscara debe ser dígitos hexadecimales y tener la misma longitud que el patrón.",
+        "invalid_offset": "El desplazamiento debe ser un número entero de bytes, cero o más.",
+        "invalid_mode": "El modo de comparación no es válido.",
+        "invalid_address": "La dirección no es una dirección Bluetooth válida (seis pares de dígitos hexadecimales).",
+        "invalid_dedupe_window": "La ventana de repetición debe estar entre 0 y 10 segundos.",
+        "invalid_event_device_class": "El tipo de evento no es válido.",
+        "address_or_fingerprint_required": "Introduce una dirección, una huella o ambas.",
+        "invalid_value_spec": "Estos ajustes del valor no son válidos. Revisa el desplazamiento, la longitud, la escala y la precisión.",
+        "value_template_required": "Introduce una plantilla o vuelve a poner el modo del valor en bytes.",
+        "invalid_expire_after": "El tiempo de caducidad debe ser un número entero de segundos, cero o más.",
+        "name_exists": "Otra regla de evento de este dispositivo ya tiene este nombre.",
+        "name_required": "Introduce un nombre.",
+        "invalid_template": "La plantilla no es válida. Revisa su sintaxis.",
+        "invalid_duration": "La duración debe estar entre 5 y 60 segundos.",
+        "no_devices_found": "No se oyó ningún dispositivo Bluetooth. Comprueba que estén emitiendo y vuelve a escanear.",
+        "pick_required": "Elige un dispositivo o marca la opción de introducirlo manualmente.",
+        "already_configured": "Ya existe otro dispositivo con la misma dirección o huella."
+      },
+      "abort": {
+        "already_configured": "Ya existe una regla con este nombre en este dispositivo.",
+        "device_not_loaded": "El dispositivo no está cargado, así que no se puede escuchar. Espera a que cargue o recárgalo e inténtalo de nuevo.",
+        "reconfigure_successful": "La regla se ha actualizado."
+      },
+      "progress": {
+        "listening": "Escuchando el dispositivo. Actívalo ahora."
+      }
+    },
+    "sensor_rule": {
+      "entry_type": "Regla de sensor",
+      "initiate_flow": {
+        "user": "Añadir regla de sensor",
+        "reconfigure": "Reconfigurar regla de sensor"
+      },
+      "step": {
+        "user": {
+          "title": "Añadir regla de sensor",
+          "description": "Escucha primero el dispositivo para ver sus anuncios reales o rellena la regla a mano.",
+          "menu_options": {
+            "listen": "Escuchar el dispositivo",
+            "manual": "Introducirla manualmente"
+          }
+        },
+        "listen": {
+          "title": "Escuchar el dispositivo",
+          "description": "Home Assistant escucha el dispositivo durante el tiempo elegido y guarda lo que emite para que crees la regla a partir de ello.",
+          "data": {
+            "duration": "Tiempo de escucha"
+          },
+          "data_description": {
+            "duration": "Segundos de escucha (de 5 a 60). Activa el dispositivo mientras dura."
+          }
+        },
+        "listening": {
+          "title": "Escuchando"
+        },
+        "rule": {
+          "title": "Regla de sensor",
+          "description": "Condición opcional que debe cumplir un anuncio para que el sensor se actualice.\n\nContenidos capturados:\n{samples}\n\nPatrón sugerido: {suggested}",
+          "data": {
+            "name": "Nombre",
+            "source": "Fuente",
+            "pattern": "Patrón",
+            "mode": "Modo de comparación",
+            "offset": "Desplazamiento",
+            "mask": "Máscara",
+            "template": "Plantilla"
+          },
+          "data_description": {
+            "name": "Nombre del sensor, tal como se mostrará en Home Assistant.",
+            "source": "De dónde se leen los bytes: raw (todo el contenido del anuncio), manufacturer:0x1234 (datos del fabricante con ese identificador de compañía) o service_data:fcd2 (datos de servicio de ese UUID, corto o completo). En manufacturer y service_data los datos empiezan después del identificador de compañía o del UUID, así que los patrones y desplazamientos cuentan desde el primer byte posterior.",
+            "pattern": "Dígitos hexadecimales de los bytes que identifican este anuncio, por ejemplo ffee1b. Usa ? como dígito comodín. Los espacios, los dos puntos, los guiones y los guiones bajos se ignoran. Déjalo vacío para aceptar cualquier anuncio que tenga datos en la fuente elegida (con la fuente raw por defecto, todos los anuncios del dispositivo). Con un desplazamiento los datos deben tener al menos esa longitud; con «Es igual a», un patrón vacío solo acepta datos de exactamente esa longitud.",
+            "mode": "Cómo se compara el patrón: al principio de los datos, en cualquier posición o igual a todos ellos (contando desde el desplazamiento).",
+            "offset": "Número de bytes que se saltan al principio de los datos antes de comparar.",
+            "mask": "Máscara hexadecimal opcional con la misma longitud que el patrón. Solo se comparan los bits a 1.",
+            "template": "Condición adicional opcional. Una plantilla que debe dar verdadero (o un número distinto de cero). Variables disponibles: raw, data, hex, manufacturer, service_data, service_uuids, name, address, rssi y source."
+          }
+        },
+        "value": {
+          "title": "Valor del sensor",
+          "description": "Indica al sensor cómo leer su valor del anuncio.\n\nContenidos capturados:\n{samples}\n\nPatrón sugerido: {suggested}",
+          "data": {
+            "value_mode": "Modo del valor",
+            "value_source": "Fuente del valor",
+            "value_offset": "Desplazamiento del valor",
+            "value_length": "Longitud del valor",
+            "value_byte_order": "Orden de bytes",
+            "value_signed": "Con signo",
+            "value_scale": "Escala",
+            "value_add": "Sumar",
+            "value_precision": "Precisión",
+            "value_template": "Plantilla del valor",
+            "unit": "Unidad de medida",
+            "device_class": "Clase de dispositivo",
+            "state_class": "Clase de estado",
+            "expire_after": "Caducar tras"
+          },
+          "data_description": {
+            "value_mode": "Bytes lee un número de los datos. Plantilla calcula el valor con una plantilla.",
+            "value_source": "De dónde se leen los bytes: raw (todo el contenido del anuncio), manufacturer:0x1234 (datos del fabricante con ese identificador de compañía) o service_data:fcd2 (datos de servicio de ese UUID, corto o completo). En manufacturer y service_data los datos empiezan después del identificador de compañía o del UUID, así que los patrones y desplazamientos cuentan desde el primer byte posterior.",
+            "value_offset": "Posición del primer byte del número, contada desde el principio de los datos.",
+            "value_length": "Cuántos bytes forman el número (de 1 a 8).",
+            "value_byte_order": "Little pone primero el byte menos significativo. Big lo pone el último.",
+            "value_signed": "Lee el número admitiendo negativos (complemento a dos).",
+            "value_scale": "El número se multiplica por este factor, por ejemplo 0.1.",
+            "value_add": "Se suma después de escalar, por ejemplo para aplicar un desfase de -40.",
+            "value_precision": "Decimales a los que redondear. Déjalo vacío para conservar el valor completo.",
+            "value_template": "Plantilla que da el valor, se usa cuando el modo es plantilla. Variables disponibles: raw, data, hex, manufacturer, service_data, service_uuids, name, address, rssi y source.",
+            "unit": "Unidad que se muestra con el valor, por ejemplo °C o %.",
+            "device_class": "Tipo de medida. Determina el icono y permite a Home Assistant convertir unidades.",
+            "state_class": "Cómo tratan las estadísticas el valor. Usa measurement para lecturas que suben y bajan.",
+            "expire_after": "Segundos tras los cuales el sensor pasa a no disponible si no se ha oído ningún anuncio que coincida con esta regla. Los paquetes idénticos repetidos cuentan como oídos. 0 conserva el último valor."
+          }
+        },
+        "preview": {
+          "title": "Comprueba la regla",
+          "description": "Cómo lee la regla los anuncios capturados:\n{results}",
+          "menu_options": {
+            "save": "Guardar la regla",
+            "edit": "Editar la regla"
+          }
+        }
+      },
+      "error": {
+        "invalid_source": "La fuente de datos no es válida. Usa raw, manufacturer:0x1234 o service_data:fcd2.",
+        "invalid_pattern": "Introduce un patrón válido: dígitos hexadecimales en pares, ? como dígito comodín.",
+        "invalid_mask": "La máscara debe ser dígitos hexadecimales y tener la misma longitud que el patrón.",
+        "invalid_offset": "El desplazamiento debe ser un número entero de bytes, cero o más.",
+        "invalid_mode": "El modo de comparación no es válido.",
+        "invalid_address": "La dirección no es una dirección Bluetooth válida (seis pares de dígitos hexadecimales).",
+        "invalid_dedupe_window": "La ventana de repetición debe estar entre 0 y 10 segundos.",
+        "invalid_event_device_class": "El tipo de evento no es válido.",
+        "address_or_fingerprint_required": "Introduce una dirección, una huella o ambas.",
+        "invalid_value_spec": "Estos ajustes del valor no son válidos. Revisa el desplazamiento, la longitud, la escala y la precisión.",
+        "value_template_required": "Introduce una plantilla o vuelve a poner el modo del valor en bytes.",
+        "invalid_expire_after": "El tiempo de caducidad debe ser un número entero de segundos, cero o más.",
+        "name_exists": "Otra regla de evento de este dispositivo ya tiene este nombre.",
+        "name_required": "Introduce un nombre.",
+        "invalid_template": "La plantilla no es válida. Revisa su sintaxis.",
+        "invalid_duration": "La duración debe estar entre 5 y 60 segundos.",
+        "no_devices_found": "No se oyó ningún dispositivo Bluetooth. Comprueba que estén emitiendo y vuelve a escanear.",
+        "pick_required": "Elige un dispositivo o marca la opción de introducirlo manualmente.",
+        "already_configured": "Ya existe otro dispositivo con la misma dirección o huella."
+      },
+      "abort": {
+        "already_configured": "Ya existe una regla con este nombre en este dispositivo.",
+        "device_not_loaded": "El dispositivo no está cargado, así que no se puede escuchar. Espera a que cargue o recárgalo e inténtalo de nuevo.",
+        "reconfigure_successful": "La regla se ha actualizado."
+      },
+      "progress": {
+        "listening": "Escuchando el dispositivo. Actívalo ahora."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ajustes del dispositivo",
+        "description": "La huella reconoce el dispositivo por el contenido de sus anuncios en lugar de (o además de) su dirección. El dispositivo necesita una dirección, una huella o ambas. Al guardar se recarga el dispositivo.",
+        "data": {
+          "address": "Dirección",
+          "fingerprint_source": "Fuente de la huella",
+          "fingerprint_pattern": "Patrón de la huella",
+          "fingerprint_mode": "Modo de comparación de la huella",
+          "fingerprint_offset": "Desplazamiento de la huella",
+          "fingerprint_mask": "Máscara de la huella",
+          "fingerprint_template": "Plantilla de la huella",
+          "dedupe_window": "Ventana de repetición",
+          "event_device_class": "Tipo de evento"
+        },
+        "data_description": {
+          "address": "Dirección Bluetooth del dispositivo, por ejemplo AA:BB:CC:00:00:01. Déjala vacía para reconocerlo solo por su huella.",
+          "fingerprint_source": "De dónde se leen los bytes: raw (todo el contenido del anuncio), manufacturer:0x1234 (datos del fabricante con ese identificador de compañía) o service_data:fcd2 (datos de servicio de ese UUID, corto o completo). En manufacturer y service_data los datos empiezan después del identificador de compañía o del UUID, así que los patrones y desplazamientos cuentan desde el primer byte posterior.",
+          "fingerprint_pattern": "Dígitos hexadecimales de los bytes que buscar, por ejemplo ffee1b. Usa ? como dígito comodín (10?? acepta cualquier byte tras 10). Los espacios, los dos puntos, los guiones y los guiones bajos se ignoran.",
+          "fingerprint_mode": "Cómo se compara el patrón: al principio de los datos, en cualquier posición o igual a todos ellos (contando desde el desplazamiento).",
+          "fingerprint_offset": "Número de bytes que se saltan al principio de los datos antes de comparar.",
+          "fingerprint_mask": "Máscara hexadecimal opcional con la misma longitud que el patrón. Solo se comparan los bits a 1.",
+          "fingerprint_template": "Condición adicional opcional. Una plantilla que debe dar verdadero (o un número distinto de cero). Variables disponibles: raw, data, hex, manufacturer, service_data, service_uuids, name, address, rssi y source.",
+          "dedupe_window": "Los anuncios repetidos del mismo dispositivo dentro de estos segundos cuentan como uno. Muchos dispositivos repiten cada pulsación varias veces.",
+          "event_device_class": "Tipo de evento que envía el dispositivo. Determina el icono y la redacción de la entidad."
+        }
+      }
+    },
+    "error": {
+      "invalid_source": "La fuente de datos no es válida. Usa raw, manufacturer:0x1234 o service_data:fcd2.",
+      "invalid_pattern": "Introduce un patrón válido: dígitos hexadecimales en pares, ? como dígito comodín.",
+      "invalid_mask": "La máscara debe ser dígitos hexadecimales y tener la misma longitud que el patrón.",
+      "invalid_offset": "El desplazamiento debe ser un número entero de bytes, cero o más.",
+      "invalid_mode": "El modo de comparación no es válido.",
+      "invalid_address": "La dirección no es una dirección Bluetooth válida (seis pares de dígitos hexadecimales).",
+      "invalid_dedupe_window": "La ventana de repetición debe estar entre 0 y 10 segundos.",
+      "invalid_event_device_class": "El tipo de evento no es válido.",
+      "address_or_fingerprint_required": "Introduce una dirección, una huella o ambas.",
+      "invalid_value_spec": "Estos ajustes del valor no son válidos. Revisa el desplazamiento, la longitud, la escala y la precisión.",
+      "value_template_required": "Introduce una plantilla o vuelve a poner el modo del valor en bytes.",
+      "invalid_expire_after": "El tiempo de caducidad debe ser un número entero de segundos, cero o más.",
+      "name_exists": "Otra regla de evento de este dispositivo ya tiene este nombre.",
+      "name_required": "Introduce un nombre.",
+      "invalid_template": "La plantilla no es válida. Revisa su sintaxis.",
+      "invalid_duration": "La duración debe estar entre 5 y 60 segundos.",
+      "no_devices_found": "No se oyó ningún dispositivo Bluetooth. Comprueba que estén emitiendo y vuelve a escanear.",
+      "pick_required": "Elige un dispositivo o marca la opción de introducirlo manualmente.",
+      "already_configured": "Ya existe otro dispositivo con la misma dirección o huella."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_advertisement": {
+        "name": "Último anuncio"
+      }
+    }
+  },
+  "selector": {
+    "match_mode": {
+      "options": {
+        "starts_with": "Empieza por",
+        "contains": "Contiene",
+        "equals": "Es igual a"
+      }
+    },
+    "event_device_class": {
+      "options": {
+        "button": "Pulsación de botón",
+        "none": "Evento genérico",
+        "motion": "Movimiento"
+      }
+    },
+    "value_mode": {
+      "options": {
+        "bytes": "Bytes",
+        "template": "Plantilla"
+      }
+    },
+    "byte_order": {
+      "options": {
+        "little": "Little endian",
+        "big": "Big endian"
+      }
+    },
+    "sensor_device_class": {
+      "options": {
+        "none": "Ninguna",
+        "uptime": "Tiempo en marcha",
+        "absolute_humidity": "Humedad absoluta",
+        "apparent_power": "Potencia aparente",
+        "aqi": "Índice de calidad del aire",
+        "area": "Área",
+        "atmospheric_pressure": "Presión atmosférica",
+        "battery": "Batería",
+        "blood_glucose_concentration": "Concentración de glucosa en sangre",
+        "carbon_monoxide": "Monóxido de carbono",
+        "carbon_dioxide": "Dióxido de carbono",
+        "conductivity": "Conductividad",
+        "current": "Corriente",
+        "data_rate": "Velocidad de datos",
+        "data_size": "Tamaño de datos",
+        "distance": "Distancia",
+        "duration": "Duración",
+        "energy": "Energía",
+        "energy_distance": "Energía por distancia",
+        "energy_storage": "Energía almacenada",
+        "frequency": "Frecuencia",
+        "gas": "Gas",
+        "humidity": "Humedad",
+        "illuminance": "Iluminancia",
+        "irradiance": "Irradiancia",
+        "moisture": "Humedad del suelo o material",
+        "monetary": "Valor monetario",
+        "nitrogen_dioxide": "Dióxido de nitrógeno",
+        "nitrogen_monoxide": "Monóxido de nitrógeno",
+        "nitrous_oxide": "Óxido nitroso",
+        "ozone": "Ozono",
+        "ph": "pH",
+        "pm1": "PM1",
+        "pm10": "PM10",
+        "pm25": "PM2,5",
+        "pm4": "PM4",
+        "power_factor": "Factor de potencia",
+        "power": "Potencia",
+        "precipitation": "Precipitación",
+        "precipitation_intensity": "Intensidad de precipitación",
+        "pressure": "Presión",
+        "radon": "Radón",
+        "reactive_energy": "Energía reactiva",
+        "reactive_power": "Potencia reactiva",
+        "signal_strength": "Intensidad de señal",
+        "sound_pressure": "Presión sonora",
+        "speed": "Velocidad",
+        "sulphur_dioxide": "Dióxido de azufre",
+        "temperature": "Temperatura",
+        "temperature_delta": "Diferencia de temperatura",
+        "volatile_organic_compounds": "Compuestos orgánicos volátiles",
+        "volatile_organic_compounds_parts": "Compuestos orgánicos volátiles (partes)",
+        "voltage": "Tensión",
+        "volume": "Volumen",
+        "volume_storage": "Volumen almacenado",
+        "volume_flow_rate": "Caudal",
+        "water": "Agua",
+        "weight": "Peso",
+        "wind_direction": "Dirección del viento",
+        "wind_speed": "Velocidad del viento"
+      }
+    },
+    "state_class": {
+      "options": {
+        "measurement": "Medida",
+        "total": "Total",
+        "total_increasing": "Total creciente",
+        "none": "Ninguna"
+      }
+    }
+  },
+  "services": {
+    "capture": {
+      "name": "Capturar anuncios",
+      "description": "Escucha los anuncios Bluetooth durante unos segundos y devuelve lo que oyó: los dispositivos, su intensidad de señal y sus contenidos distintos. Úsala para encontrar los bytes con los que crear una regla.",
+      "fields": {
+        "duration": {
+          "name": "Duración",
+          "description": "Segundos de escucha (de 1 a 120)."
+        },
+        "address": {
+          "name": "Dirección",
+          "description": "Captura solo esta dirección Bluetooth, por ejemplo AA:BB:CC:00:00:01. Déjala vacía para capturar todos los dispositivos."
+        },
+        "min_rssi": {
+          "name": "Intensidad de señal mínima",
+          "description": "Ignora los anuncios más débiles que este valor, en dBm (por ejemplo -80)."
+        },
+        "changed_only": {
+          "name": "Solo contenidos que cambian",
+          "description": "Solo informa de los dispositivos que enviaron al menos dos contenidos distintos durante la captura. Los que siempre envían los mismos bytes se omiten."
+        },
+        "max_devices": {
+          "name": "Máximo de dispositivos",
+          "description": "Máximo de dispositivos que se incluyen en el resultado."
+        },
+        "max_payloads": {
+          "name": "Máximo de contenidos",
+          "description": "Máximo de contenidos distintos que se conservan por dispositivo."
+        }
+      }
+    }
+  }
+}

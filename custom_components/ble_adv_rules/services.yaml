@@ -1,0 +1,44 @@
+capture:
+  fields:
+    duration:
+      required: false
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 120
+          unit_of_measurement: s
+          mode: slider
+    address:
+      required: false
+      selector:
+        text:
+    min_rssi:
+      required: false
+      selector:
+        number:
+          min: -127
+          max: 0
+          unit_of_measurement: dBm
+          mode: box
+    changed_only:
+      required: false
+      default: false
+      selector:
+        boolean:
+    max_devices:
+      required: false
+      default: 20
+      selector:
+        number:
+          min: 1
+          max: 100
+          mode: box
+    max_payloads:
+      required: false
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 50
+          mode: box

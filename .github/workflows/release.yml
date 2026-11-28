@@ -1,0 +1,22 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and attach the zip
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip the integration
+        run: |
+          cd custom_components/ble_adv_rules
+          zip -r ../../ble_adv_rules.zip . -x "*/__pycache__/*" "__pycache__/*" "*.pyc"
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: ble_adv_rules.zip
