@@ -63,9 +63,10 @@ Nothing connects to the device and nothing is pushed to it; the integration only
 
 ## Installation
 
-### HACS (recommended)
-
-1. Open HACS → ⋮ → **Custom repositories**.
+### Marketplace (recommended)
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=aikrana&repository=ha-ble-adv-rules)
+#### or
+1. Open Home Assistant Marketplace → ⋮ → **Custom repositories**.
 2. Add `https://github.com/aikrana/ha-ble-adv-rules` with category **Integration**.
 3. Search for **BLE Adv Rules**, download it and restart Home Assistant.
 
