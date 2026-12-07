@@ -1,6 +1,6 @@
 # BLE Adv Rules
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
+[![Marketplace Custom](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![Validate](https://github.com/aikrana/ha-ble-adv-rules/actions/workflows/validate.yml/badge.svg)](https://github.com/aikrana/ha-ble-adv-rules/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/github/license/aikrana/ha-ble-adv-rules)](LICENSE)
 [![GitHub Release](https://img.shields.io/github/v/release/aikrana/ha-ble-adv-rules)](https://github.com/aikrana/ha-ble-adv-rules/releases)
@@ -64,8 +64,11 @@ Nothing connects to the device and nothing is pushed to it; the integration only
 ## Installation
 
 ### Marketplace (recommended)
-[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=aikrana&repository=ha-ble-adv-rules)
-#### or
+
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=aikrana&repository=ha-ble-adv-rules&category=integration)
+
+The badge opens this repository in the Marketplace of your Home Assistant — the one called **HACS** before Home Assistant 2026.11. Download it there and restart Home Assistant. To add it by hand instead:
+
 1. Open Home Assistant Marketplace → ⋮ → **Custom repositories**.
 2. Add `https://github.com/aikrana/ha-ble-adv-rules` with category **Integration**.
 3. Search for **BLE Adv Rules**, download it and restart Home Assistant.

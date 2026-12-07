@@ -81,4 +81,4 @@ Short imperative subject in English, for example `Add capture action` or `Fix of
 1. Bump `version` in `custom_components/ble_adv_rules/manifest.json`.
 2. Update `CHANGELOG.md` (the newest `## [x.y.z]` heading must equal the manifest version; the unit tests check it).
 3. Tag the commit: `git tag vX.Y.Z && git push origin vX.Y.Z`.
-4. Create a GitHub Release from the tag and paste the matching CHANGELOG entry as release notes. The `Release` workflow attaches `ble_adv_rules.zip`, which HACS downloads.
+4. Create a GitHub Release from the tag and paste the matching CHANGELOG entry as release notes. The `Release` workflow attaches `ble_adv_rules.zip`, which the Marketplace downloads.
